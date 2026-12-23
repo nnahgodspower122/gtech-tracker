@@ -22,7 +22,7 @@
     e.preventDefault(); $("loginError").textContent="";
     if(!db){$("loginError").textContent="Connect your Supabase project first. Follow the SETUP guide.";return;}
     const username=$("username").value.trim().toLowerCase(), password=$("password").value;
-    const email=`${username}@gtech-audio-tracker.com`;
+    const email=`${username}@gtech.com`;
     const btn=$("loginForm").querySelector("button");btn.disabled=true;btn.textContent="Signing in…";
     try{
       const {data,error}=await db.auth.signInWithPassword({email,password}); if(error) throw error;
