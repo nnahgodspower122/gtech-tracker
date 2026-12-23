@@ -1,83 +1,607 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7f8fc">
+
   <title>Gtech · Audio Hours</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
   <link rel="stylesheet" href="style.css">
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="app.js" defer></script>
 </head>
+
 <body>
+
+  <!-- LOGIN -->
+
   <section id="loginView" class="login-wrap">
     <form id="loginForm" class="login-card">
-      <div class="brand"><span class="brand-mark">G</span><span>gtech<span class="dot">.</span></span></div>
-      <p class="eyebrow">REVIEWER WORKSPACE</p><h1>Welcome back</h1><p class="muted">Sign in to record your audio hours.</p>
-      <label>Username<input id="username" autocomplete="username" required placeholder="Your username"></label>
-      <label>Password<input id="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
-      <p id="loginError" class="error" role="alert"></p><button class="primary full" type="submit">Sign in <i data-lucide="arrow-right"></i></button>
-      <p class="hint">Use the account details provided by your Gtech administrator.</p>
+
+      <div class="brand">
+        <span class="brand-mark">G</span>
+        <span>gtech<span class="dot">.</span></span>
+      </div>
+
+      <p class="eyebrow">REVIEWER WORKSPACE</p>
+
+      <h1>Welcome back</h1>
+
+      <p class="muted">
+        Sign in to record your audio hours.
+      </p>
+
+      <label>
+        Username
+        <input
+          id="username"
+          autocomplete="username"
+          required
+          placeholder="Your username"
+        >
+      </label>
+
+      <label>
+        Password
+        <input
+          id="password"
+          type="password"
+          autocomplete="current-password"
+          required
+          placeholder="Your password"
+        >
+      </label>
+
+      <p id="loginError" class="error" role="alert"></p>
+
+      <button class="primary full" type="submit">
+        Sign in
+        <i data-lucide="arrow-right"></i>
+      </button>
+
+      <p class="hint">
+        Use the account details provided by your Gtech administrator.
+      </p>
+
     </form>
   </section>
 
+
+  <!-- APPLICATION -->
+
   <div id="appView" class="app hidden">
+
+    <!-- SIDEBAR -->
+
     <aside class="sidebar">
-      <div class="brand"><span class="brand-mark">G</span><span>gtech<span class="dot">.</span></span></div>
+
+      <div class="brand">
+        <span class="brand-mark">G</span>
+        <span>gtech<span class="dot">.</span></span>
+      </div>
+
       <p class="side-label">WORKSPACE</p>
-      <nav><a class="nav active" href="#overview"><i data-lucide="layout-dashboard"></i>Dashboard</a><a class="nav" href="#history"><i data-lucide="calendar-days"></i>Daily records</a></nav>
-      <div class="side-bottom"><div class="target-mini"><i data-lucide="target"></i><div><b>Daily target</b><small>4.00 audio hours</small></div></div><small>Gtech · Audio operations</small></div>
+
+      <nav>
+        <a class="nav active" href="#overview">
+          <i data-lucide="layout-dashboard"></i>
+          Dashboard
+        </a>
+
+        <a class="nav" href="#history">
+          <i data-lucide="calendar-days"></i>
+          Daily records
+        </a>
+      </nav>
+
+      <div class="side-bottom">
+
+        <div class="target-mini">
+          <i data-lucide="target"></i>
+
+          <div>
+            <b>Daily target</b>
+            <small>4.00 audio hours</small>
+          </div>
+        </div>
+
+        <small>Gtech · Audio operations</small>
+
+      </div>
+
     </aside>
+
+
+    <!-- MAIN CONTENT -->
+
     <main class="main">
-      <header class="topbar"><div><p class="eyebrow">REVIEWER WORKSPACE</p><h1>Audio hours tracker</h1><p class="muted">Track daily progress and monthly performance.</p></div>
-        <div class="user-actions"><span id="userName" class="user-name"></span><button id="logout" class="quiet"><i data-lucide="log-out"></i>Log out</button></div>
+
+      <header class="topbar">
+
+        <div>
+          <p class="eyebrow">REVIEWER WORKSPACE</p>
+
+          <h1>Audio hours tracker</h1>
+
+          <p class="muted">
+            Track daily progress and monthly performance.
+          </p>
+        </div>
+
+        <div class="user-actions">
+          <span id="userName" class="user-name"></span>
+
+          <button id="logout" class="quiet">
+            <i data-lucide="log-out"></i>
+            Log out
+          </button>
+        </div>
+
       </header>
 
-      <section id="adminPanel" class="panel hidden">
-        <div class="section-head"><div><p class="eyebrow">ADMINISTRATOR</p><h2>Team overview</h2><p class="muted">Monthly reviewer hours and payments.</p></div><span id="adminMonth" class="month-tag"></span></div>
-        <div class="admin-stats">
-          <div class="mini-stat"><span>Team audio hours</span><b id="teamHours">0.00 hrs</b></div>
-          <div class="mini-stat"><span>Total payment</span><b id="teamPay">₦0</b></div>
-          <div class="mini-stat"><span>Submitted days</span><b id="teamDays">0</b></div>
+
+      <!-- ADMIN DASHBOARD -->
+
+      <section
+        id="adminPanel"
+        class="panel hidden admin-dashboard"
+      >
+
+        <div class="section-head">
+
+          <div>
+            <p class="eyebrow">ADMINISTRATOR</p>
+
+            <h2>Reviewer management</h2>
+
+            <p class="muted">
+              Select a reviewer to view their audio hours
+              and monthly payment summary.
+            </p>
+          </div>
+
+          <label class="month-select">
+            Team month
+            <input id="monthFilter" type="month">
+          </label>
+
         </div>
-        <div class="table-scroll"><table><thead><tr><th>Reviewer</th><th>Days</th><th>Audio hours</th><th>Payment due</th></tr></thead><tbody id="teamRows"></tbody></table></div>
-        <div class="section-head detail-head"><div><h3>Daily work details</h3><p class="muted">Submitted records for the selected month.</p></div></div>
-        <div class="table-scroll"><table><thead><tr><th>Reviewer</th><th>Date</th><th>Hours</th><th>Payment</th><th>Note</th></tr></thead><tbody id="teamDetails"></tbody></table></div>
+
+
+        <!-- TEAM TOTALS -->
+
+        <div class="admin-stats">
+
+          <div class="mini-stat">
+            <span>Team audio hours</span>
+            <b id="teamHours">0.00 hrs</b>
+          </div>
+
+          <div class="mini-stat">
+            <span>Total payment</span>
+            <b id="teamPay">₦0</b>
+          </div>
+
+          <div class="mini-stat">
+            <span>Reviewers with submissions</span>
+            <b id="teamDays">0</b>
+          </div>
+
+        </div>
+
+
+        <!-- REVIEWER DIRECTORY AND DETAILS -->
+
+        <div class="admin-content">
+
+          <div class="reviewer-list-wrap">
+
+            <div class="admin-subhead">
+              <h3>Reviewers</h3>
+
+              <span class="muted">
+                Choose a person to view details
+              </span>
+            </div>
+
+            <div id="reviewerList" class="reviewer-list"></div>
+
+          </div>
+
+
+          <!-- SELECTED REVIEWER DETAILS -->
+
+          <section
+            id="reviewerDetail"
+            class="reviewer-detail hidden"
+          >
+
+            <div class="detail-title">
+
+              <div>
+                <p class="eyebrow">REVIEWER SUMMARY</p>
+
+                <h3 id="selectedReviewerName">Reviewer</h3>
+
+                <p class="muted">
+                  Monthly audio hours and payment breakdown.
+                </p>
+              </div>
+
+              <span class="month-tag">
+                ₦6,000 / hour
+              </span>
+
+            </div>
+
+
+            <!-- ALL-TIME SUMMARY -->
+
+            <div class="detail-stats">
+
+              <div class="mini-stat">
+                <span>All-time audio hours</span>
+                <b id="reviewerAllHours">0.00 hrs</b>
+              </div>
+
+              <div class="mini-stat">
+                <span>All-time amount</span>
+                <b id="reviewerAllPay">₦0</b>
+              </div>
+
+            </div>
+
+
+            <!-- MONTHLY SUMMARY -->
+
+            <div class="admin-subhead">
+              <h3>Monthly summary</h3>
+            </div>
+
+            <div class="table-scroll">
+
+              <table>
+
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th>Days worked</th>
+                    <th>Audio hours</th>
+                    <th>Payment</th>
+                  </tr>
+                </thead>
+
+                <tbody id="reviewerMonthRows"></tbody>
+
+              </table>
+
+            </div>
+
+
+            <!-- DAILY RECORDS -->
+
+            <div class="admin-subhead records-subhead">
+              <h3 id="reviewerRecordsHeading">
+                Daily records
+              </h3>
+            </div>
+
+            <div class="table-scroll">
+
+              <table>
+
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Audio hours</th>
+                    <th>Payment</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+
+                <tbody id="reviewerRecordRows"></tbody>
+
+              </table>
+
+            </div>
+
+          </section>
+
+        </div>
+
       </section>
 
-      <section id="overview" class="section-title"><div><h2>Monthly overview</h2><p class="muted">Your performance at a glance.</p></div><label class="month-select">Viewing month<input id="monthFilter" type="month"></label></section>
-      <section class="stats">
-        <article class="stat featured"><div class="stat-label">Total audio hours <i data-lucide="clock-3"></i></div><strong id="totalHours">0.00 <small>hrs</small></strong><small>Completed this month</small></article>
-        <article class="stat"><div class="stat-label">Days worked <i data-lucide="calendar-check"></i></div><strong id="daysWorked">0</strong><small>Days with records</small></article>
-        <article class="stat"><div class="stat-label">Targets achieved <i data-lucide="badge-check"></i></div><strong id="achieved">0</strong><small>Met or exceeded 4 hours</small></article>
-        <article class="stat"><div class="stat-label">Targets missed <i data-lucide="alert-circle"></i></div><strong id="missed">0</strong><small>Below 4 hours</small></article>
-      </section>
 
-      <section class="work-grid">
-        <form id="recordForm" class="panel">
-          <div class="panel-title"><div><p class="eyebrow">DAILY LOG</p><h2 id="formHeading">Record your work</h2><p class="muted">Add the audio hours you completed.</p></div><i data-lucide="file-plus-2"></i></div>
-          <label>Date worked<input id="workDate" type="date" required></label>
-          <label>Audio hours completed<input id="hours" type="number" min=".01" max="24" step=".01" placeholder="e.g. 4.50" required></label>
-          <label>Note <span class="optional">(optional)</span><textarea id="note" rows="3" maxlength="500" placeholder="Add a note about today's work"></textarea></label>
-          <div class="form-buttons"><button class="primary" type="submit" id="saveRecord">Save daily record <i data-lucide="arrow-right"></i></button><button class="quiet hidden" id="cancelEdit" type="button">Cancel</button></div>
-          <p id="formMessage" class="message" aria-live="polite"></p>
-        </form>
-        <article class="panel progress">
-          <div class="panel-title"><div><p class="eyebrow">DAILY TARGET</p><h2>Today's progress</h2><p class="muted">Minimum target: 4.00 hours.</p></div><i data-lucide="target"></i></div>
-          <p id="progressDate" class="muted"></p><div class="progress-number"><b id="todayHours">0.00</b><span> / 4.00 hrs</span></div>
-          <div class="track"><div id="progressFill"></div></div><p id="progressStatus" class="progress-status">No record yet — 4.00 hours to target.</p><p id="progressNote" class="muted small">Save a daily record to track progress.</p>
-        </article>
-      </section>
+      <!-- REVIEWER DASHBOARD -->
 
-      <section id="history" class="panel history">
-        <div class="section-head"><div><p class="eyebrow">ACTIVITY HISTORY</p><h2>Monthly records</h2><p class="muted">Review and manage your daily submissions.</p></div><span id="recordCount" class="month-tag">0 records</span></div>
-        <div class="table-scroll"><table><thead><tr><th>Date</th><th>Audio hours</th><th>Daily target</th><th>Status</th><th>Hours remaining</th><th>Actions</th></tr></thead><tbody id="recordsRows"></tbody></table></div>
-      </section>
-      <footer>© <span id="year"></span> Gtech · Audio Transcription Quality Review</footer>
+      <div id="reviewerPanel">
+
+        <section id="overview" class="section-title">
+
+          <div>
+            <h2>Monthly overview</h2>
+
+            <p class="muted">
+              Your performance at a glance.
+            </p>
+          </div>
+
+          <label class="month-select">
+            Viewing month
+            <input id="reviewerMonthFilter" type="month">
+          </label>
+
+        </section>
+
+
+        <!-- REVIEWER STATISTICS -->
+
+        <section class="stats">
+
+          <article class="stat featured">
+
+            <div class="stat-label">
+              Total audio hours
+              <i data-lucide="clock-3"></i>
+            </div>
+
+            <strong id="totalHours">
+              0.00 <small>hrs</small>
+            </strong>
+
+            <small>Completed this month</small>
+
+          </article>
+
+
+          <article class="stat">
+
+            <div class="stat-label">
+              Days worked
+              <i data-lucide="calendar-check"></i>
+            </div>
+
+            <strong id="daysWorked">0</strong>
+
+            <small>Days with records</small>
+
+          </article>
+
+
+          <article class="stat">
+
+            <div class="stat-label">
+              Targets achieved
+              <i data-lucide="badge-check"></i>
+            </div>
+
+            <strong id="achieved">0</strong>
+
+            <small>Met or exceeded 4 hours</small>
+
+          </article>
+
+
+          <article class="stat">
+
+            <div class="stat-label">
+              Targets missed
+              <i data-lucide="alert-circle"></i>
+            </div>
+
+            <strong id="missed">0</strong>
+
+            <small>Below 4 hours</small>
+
+          </article>
+
+        </section>
+
+
+        <!-- WORK ENTRY FORM: REVIEWERS ONLY -->
+
+        <section class="work-grid">
+
+          <form id="recordForm" class="panel">
+
+            <div class="panel-title">
+
+              <div>
+                <p class="eyebrow">DAILY LOG</p>
+
+                <h2 id="formHeading">
+                  Record your work
+                </h2>
+
+                <p class="muted">
+                  Add the audio hours you completed.
+                </p>
+              </div>
+
+              <i data-lucide="file-plus-2"></i>
+
+            </div>
+
+            <label>
+              Date worked
+              <input id="workDate" type="date" required>
+            </label>
+
+            <label>
+              Audio hours completed
+              <input
+                id="hours"
+                type="number"
+                min=".01"
+                max="24"
+                step=".01"
+                placeholder="e.g. 4.50"
+                required
+              >
+            </label>
+
+            <label>
+              Note
+              <span class="optional">(optional)</span>
+
+              <textarea
+                id="note"
+                rows="3"
+                maxlength="500"
+                placeholder="Add a note about today's work"
+              ></textarea>
+            </label>
+
+            <div class="form-buttons">
+
+              <button
+                class="primary"
+                type="submit"
+                id="saveRecord"
+              >
+                Save daily record
+                <i data-lucide="arrow-right"></i>
+              </button>
+
+              <button
+                class="quiet hidden"
+                id="cancelEdit"
+                type="button"
+              >
+                Cancel
+              </button>
+
+            </div>
+
+            <p
+              id="formMessage"
+              class="message"
+              aria-live="polite"
+            ></p>
+
+          </form>
+
+
+          <!-- DAILY PROGRESS -->
+
+          <article class="panel progress">
+
+            <div class="panel-title">
+
+              <div>
+                <p class="eyebrow">DAILY TARGET</p>
+
+                <h2>Today's progress</h2>
+
+                <p class="muted">
+                  Minimum target: 4.00 hours.
+                </p>
+              </div>
+
+              <i data-lucide="target"></i>
+
+            </div>
+
+            <p id="progressDate" class="muted"></p>
+
+            <div class="progress-number">
+              <b id="todayHours">0.00</b>
+              <span> / 4.00 hrs</span>
+            </div>
+
+            <div class="track">
+              <div id="progressFill"></div>
+            </div>
+
+            <p id="progressStatus" class="progress-status">
+              No record yet — 4.00 hours to target.
+            </p>
+
+            <p id="progressNote" class="muted small">
+              Save a daily record to track progress.
+            </p>
+
+          </article>
+
+        </section>
+
+
+        <!-- REVIEWER HISTORY -->
+
+        <section id="history" class="panel history">
+
+          <div class="section-head">
+
+            <div>
+              <p class="eyebrow">ACTIVITY HISTORY</p>
+
+              <h2>Monthly records</h2>
+
+              <p class="muted">
+                Review and manage your daily submissions.
+              </p>
+            </div>
+
+            <span id="recordCount" class="month-tag">
+              0 records
+            </span>
+
+          </div>
+
+          <div class="table-scroll">
+
+            <table>
+
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Audio hours</th>
+                  <th>Daily target</th>
+                  <th>Status</th>
+                  <th>Hours remaining</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody id="recordsRows"></tbody>
+
+            </table>
+
+          </div>
+
+        </section>
+
+      </div>
+
+
+      <footer>
+        © <span id="year"></span>
+        Gtech · Audio Transcription Quality Review
+      </footer>
+
     </main>
+
   </div>
+
+
   <div id="toast" class="toast" role="status"></div>
-  <script>document.addEventListener('DOMContentLoaded',()=>{if(window.lucide)lucide.createIcons()})</script>
-</body></html>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+
+</body>
+</html>
