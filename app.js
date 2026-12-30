@@ -21,6 +21,10 @@
   let teamProfiles = [];
   let teamRecords = [];
   let selectedReviewerId = null;
+  let bankDetails = null;
+  let teamBankDetails = [];
+  let payments = [];
+  let teamPayments = [];
 
   const today = () => {
     const d = new Date();
@@ -140,8 +144,9 @@
       if (isAdmin) {
         await loadAdminData();
       } else {
-        await loadRows();
+        await Promise.all([loadRows(), loadBankDetails(), loadPayments()]);
         render();
+        renderBankForm();
       }
 
       icons();
@@ -166,6 +171,10 @@
     teamProfiles = [];
     teamRecords = [];
     selectedReviewerId = null;
+    bankDetails = null;
+    teamBankDetails = [];
+    payments = [];
+    teamPayments = [];
 
     showApp(false);
   }
@@ -184,12 +193,84 @@
     rows = data || [];
   }
 
+  // REVIEWER PAYMENT TRANSACTIONS
+
+  async function loadPayments() {
+    const { data, error } = await db
+      .from("monthly_payments")
+      .select("id,month_key,hours,amount,paid_at,created_at")
+      .eq("user_id", user.id)
+      .order("month_key", { ascending:false });
+    if (error) throw error;
+    payments = data || [];
+  }
+
+  function renderReviewerPayments() {
+    $("reviewerPaymentRows").innerHTML = payments.map(payment => `
+      <tr>
+        <td><b>${new Date(payment.month_key + "-01T00:00:00").toLocaleDateString("en-NG", { month:"long", year:"numeric" })}</b></td>
+        <td>${fmt(payment.hours)} hrs</td>
+        <td class="pay">${money(payment.amount)}</td>
+        <td><span class="status ok">Payment made</span></td>
+        <td>${payment.paid_at ? pretty(payment.paid_at.slice(0,10)) : "—"}</td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" class="empty">No payments have been recorded yet.</td></tr>`;
+  }
+
+  // REVIEWER BANK DETAILS
+
+  async function loadBankDetails() {
+    const { data, error } = await db
+      .from("bank_details")
+      .select("bank_name,account_number,account_name")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (error) throw error;
+    bankDetails = data || null;
+  }
+
+  function renderBankForm() {
+    $("bankName").value = bankDetails?.bank_name || "";
+    $("accountNumber").value = bankDetails?.account_number || "";
+    $("accountName").value = bankDetails?.account_name || "";
+  }
+
+  async function saveBankDetails(e) {
+    e.preventDefault();
+    if (profile?.role !== "reviewer") return;
+    const bank_name = $("bankName").value.trim();
+    const account_number = $("accountNumber").value.trim();
+    const account_name = $("accountName").value.trim();
+    if (!bank_name || !/^\d{10}$/.test(account_number) || !account_name) {
+      $("bankMessage").textContent = "Enter the bank name, a valid 10-digit account number, and account name.";
+      return;
+    }
+    const btn = $("saveBankDetails");
+    btn.disabled = true;
+    try {
+      const { error } = await db.from("bank_details").upsert({
+        user_id: user.id, bank_name, account_number, account_name, updated_at: new Date().toISOString()
+      }, { onConflict: "user_id" });
+      if (error) throw error;
+      await loadBankDetails();
+      renderBankForm();
+      $("bankMessage").textContent = "Bank details saved successfully.";
+      toast("Bank details updated.");
+    } catch (err) {
+      $("bankMessage").textContent = errorText(err);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
   // ADMIN DATA
 
   async function loadAdminData() {
     const [
       { data: profiles, error: profileError },
-      { data: records, error: recordsError }
+      { data: records, error: recordsError },
+      { data: bankRows, error: bankError },
+      { data: paymentRows, error: paymentError }
     ] = await Promise.all([
       db
         .from("profiles")
@@ -200,12 +281,25 @@
       db
         .from("work_records")
         .select("id,user_id,work_date,hours,note")
-        .order("work_date", { ascending:false })
+        .order("work_date", { ascending:false }),
+
+      db
+        .from("bank_details")
+        .select("user_id,bank_name,account_number,account_name"),
+
+      db
+        .from("monthly_payments")
+        .select("id,user_id,month_key,hours,amount,paid_at,marked_by")
+        .order("month_key", { ascending:false })
     ]);
 
     if (profileError) throw profileError;
     if (recordsError) throw recordsError;
+    if (bankError) throw bankError;
+    if (paymentError) throw paymentError;
 
+    teamBankDetails = bankRows || [];
+    teamPayments = paymentRows || [];
     teamProfiles = profiles || [];
     teamRecords = records || [];
 
@@ -311,6 +405,13 @@
     $("reviewerAllHours").textContent = fmt(allHours) + " hrs";
     $("reviewerAllPay").textContent = money(allHours * RATE);
 
+    const bank = teamBankDetails.find(b => b.user_id === id);
+    $("adminBankDetails").innerHTML = bank
+      ? `<div><span>Bank</span><b>${esc(bank.bank_name)}</b></div>
+         <div><span>Account name</span><b>${esc(bank.account_name)}</b></div>
+         <div><span>Account number</span><b>${esc(bank.account_number)}</b></div>`
+      : `<p class="muted">This reviewer has not submitted bank details yet.</p>`;
+
     // Group the reviewer's records by month.
 
     const months = {};
@@ -355,10 +456,20 @@
         <td class="pay">
           ${money(months[key].hours * RATE)}
         </td>
+        <td>
+          ${teamPayments.some(p => p.user_id === id && p.month_key === key)
+            ? '<span class="status ok">Paid</span>'
+            : '<span class="status low">Unpaid</span>'}
+        </td>
+        <td>
+          ${teamPayments.some(p => p.user_id === id && p.month_key === key)
+            ? '<button type="button" class="quiet" disabled>Payment recorded</button>'
+            : `<button type="button" class="primary payment-mark" data-pay-month="${key}" data-pay-hours="${months[key].hours}">Mark as paid</button>`}
+        </td>
       </tr>
     `).join("") || `
       <tr>
-        <td colspan="4" class="empty">
+        <td colspan="6" class="empty">
           No work records yet.
         </td>
       </tr>
@@ -395,7 +506,43 @@
       </tr>
     `;
 
+    $("adminTransactionRows").innerHTML = teamPayments
+      .filter(p => p.user_id === id)
+      .sort((a,b) => b.month_key.localeCompare(a.month_key))
+      .map(p => `
+        <tr>
+          <td>${new Date(p.month_key + "-01T00:00:00").toLocaleDateString("en-NG", { month:"long", year:"numeric" })}</td>
+          <td>${fmt(p.hours)} hrs</td>
+          <td class="pay">${money(p.amount)}</td>
+          <td><span class="status ok">Paid</span></td>
+          <td>${p.paid_at ? pretty(p.paid_at.slice(0,10)) : "—"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="empty">No payment transactions yet.</td></tr>`;
+
     renderReviewerList();
+  }
+
+  // ADMIN MARKS A MONTHLY PAYMENT AS PAID
+
+  async function markMonthPaid(month, hours) {
+    if (profile?.role !== "admin" || !selectedReviewerId) return;
+    if (!confirm(`Confirm that ${money(Number(hours) * RATE)} has been paid for ${month}?`)) return;
+
+    try {
+      const { error } = await db.from("monthly_payments").upsert({
+        user_id: selectedReviewerId,
+        month_key: month,
+        hours: Number(hours),
+        amount: Number(hours) * RATE,
+        marked_by: user.id,
+        paid_at: new Date().toISOString()
+      }, { onConflict:"user_id,month_key" });
+      if (error) throw error;
+      await loadAdminData();
+      toast("Payment marked as paid. Transaction is now visible to the reviewer.");
+    } catch (err) {
+      toast(errorText(err), true);
+    }
   }
 
   // REVIEWER DASHBOARD
@@ -485,6 +632,7 @@
     $("progressNote").textContent =
       rec?.note || "Save a daily record to track progress.";
 
+    renderReviewerPayments();
     icons();
   }
 
@@ -591,6 +739,12 @@
   $("logout").addEventListener("click", logout);
 
   $("recordForm").addEventListener("submit", saveRecord);
+  $("bankForm").addEventListener("submit", saveBankDetails);
+
+  $("reviewerMonthRows").addEventListener("click", e => {
+    const button = e.target.closest("[data-pay-month]");
+    if (button) markMonthPaid(button.dataset.payMonth, button.dataset.payHours);
+  });
 
   $("monthFilter").addEventListener("change", async () => {
     if (profile?.role === "admin") {

@@ -865,3 +865,24 @@ footer{
 
   .detail-stats{grid-template-columns:1fr}
 }
+
+
+/* Reviewer bank details */
+.bank-panel{margin-bottom:22px}
+.bank-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end}
+.bank-form label{display:grid;gap:7px;font-size:11px;font-weight:700;color:var(--ink)}
+.bank-form input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:11px 12px;font:500 12px "DM Sans";color:var(--ink);background:#fff}
+.bank-form button{min-height:39px}
+.bank-form .message{grid-column:1/-1;margin:0}
+.bank-admin-section{margin:22px 0}
+.bank-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bank-detail-grid>div{display:grid;gap:6px;padding:13px;border:1px solid var(--line);border-radius:9px;background:#fafbfe;min-width:0}
+.bank-detail-grid span{font-size:10px;color:#929bad}
+.bank-detail-grid b{font-size:12px;overflow-wrap:anywhere}
+@media(max-width:700px){.bank-form,.bank-detail-grid{grid-template-columns:1fr}}
+
+
+/* Monthly payment confirmation and transaction history */
+.payment-mark{padding:8px 11px;font-size:10px;white-space:nowrap}
+.payment-mark:disabled{opacity:.65;cursor:not-allowed}
+.status{white-space:nowrap}

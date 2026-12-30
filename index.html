@@ -246,6 +246,14 @@
             </div>
 
 
+            <!-- REVIEWER BANK DETAILS (ADMIN READ-ONLY) -->
+            <div class="bank-admin-section">
+              <div class="admin-subhead"><h3>Bank details</h3><span class="muted">Read-only</span></div>
+              <div id="adminBankDetails" class="bank-detail-grid">
+                <p class="muted">No bank details submitted.</p>
+              </div>
+            </div>
+
             <!-- ALL-TIME SUMMARY -->
 
             <div class="detail-stats">
@@ -279,6 +287,8 @@
                     <th>Days worked</th>
                     <th>Audio hours</th>
                     <th>Payment</th>
+                    <th>Status</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
 
@@ -288,6 +298,26 @@
 
             </div>
 
+
+            <!-- PAYMENT TRANSACTION HISTORY (ADMIN) -->
+            <div class="admin-subhead records-subhead">
+              <h3>Payment transactions</h3>
+              <span class="muted">Payments confirmed by admin</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th>Audio hours</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Payment date</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTransactionRows"></tbody>
+              </table>
+            </div>
 
             <!-- DAILY RECORDS -->
 
@@ -536,6 +566,56 @@
 
         </section>
 
+
+        <!-- REVIEWER BANK DETAILS -->
+        <section class="panel bank-panel">
+          <div class="panel-title">
+            <div>
+              <p class="eyebrow">PAYMENT INFORMATION</p>
+              <h2>My bank details</h2>
+              <p class="muted">Add the account where your Gtech payments should be sent.</p>
+            </div>
+            <i data-lucide="landmark"></i>
+          </div>
+          <form id="bankForm" class="bank-form">
+            <label>Bank name
+              <input id="bankName" type="text" maxlength="100" placeholder="e.g. GTBank" required>
+            </label>
+            <label>Account number
+              <input id="accountNumber" type="text" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit account number" required>
+            </label>
+            <label>Account name
+              <input id="accountName" type="text" maxlength="120" placeholder="Name on the bank account" required>
+            </label>
+            <button id="saveBankDetails" class="primary" type="submit">Save bank details</button>
+            <p id="bankMessage" class="message" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <!-- REVIEWER PAYMENT TRANSACTION HISTORY -->
+        <section class="panel history">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">PAYMENT HISTORY</p>
+              <h2>My payment transactions</h2>
+              <p class="muted">Payments appear here after the administrator confirms them.</p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th>Audio hours</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Payment date</th>
+                </tr>
+              </thead>
+              <tbody id="reviewerPaymentRows"></tbody>
+            </table>
+          </div>
+        </section>
 
         <!-- REVIEWER HISTORY -->
 
