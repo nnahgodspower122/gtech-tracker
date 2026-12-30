@@ -888,9 +888,6 @@ footer{
 .status{white-space:nowrap}
 
 
-/* Saved reviewer bank details and edit state */
-.reviewer-bank-record{margin:4px 0 14px}
-.bank-edit-button{margin-top:12px}
-.bank-form-actions{display:flex;align-items:center;gap:9px;grid-column:1/-1}
-.bank-form-actions .quiet{border:1px solid var(--line);background:#fff;color:var(--ink)}
-.bank-form .message{grid-column:1/-1}
+/* Login remember-me option */
+.remember-row{display:flex;align-items:center;gap:9px;margin:2px 0 16px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer}
+.remember-row input{width:15px;height:15px;margin:0;accent-color:var(--blue);cursor:pointer}

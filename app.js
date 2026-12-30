@@ -10,8 +10,59 @@
     !config.SUPABASE_URL.includes("PASTE_") &&
     !config.SUPABASE_ANON_KEY.includes("PASTE_");
 
+  // Keep the Supabase session in localStorage only when Remember me is selected.
+  // Otherwise use sessionStorage so closing the browser ends the remembered session.
+  const rememberPreferenceKey = "gtech-remember-me";
+
+  function rememberMeSelected() {
+    return $("rememberMe")?.checked ??
+      localStorage.getItem(rememberPreferenceKey) === "true";
+  }
+
+  const authStorage = {
+    getItem(key) {
+      try {
+        return localStorage.getItem(key) ?? sessionStorage.getItem(key);
+      } catch (_) {
+        return null;
+      }
+    },
+    setItem(key, value) {
+      try {
+        if (rememberMeSelected()) {
+          localStorage.setItem(key, value);
+          sessionStorage.removeItem(key);
+        } else {
+          sessionStorage.setItem(key, value);
+          localStorage.removeItem(key);
+        }
+      } catch (error) {
+        console.warn("Unable to persist the sign-in session:", error);
+      }
+    },
+    removeItem(key) {
+      try {
+        localStorage.removeItem(key);
+        sessionStorage.removeItem(key);
+      } catch (_) {
+        // Ignore storage cleanup errors; Supabase will still sign out in memory.
+      }
+    }
+  };
+
   const db = configured && window.supabase
-    ? window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY)
+    ? window.supabase.createClient(
+        config.SUPABASE_URL,
+        config.SUPABASE_ANON_KEY,
+        {
+          auth: {
+            storage: authStorage,
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+          }
+        }
+      )
     : null;
 
   let user = null;
@@ -73,6 +124,21 @@
     return e?.message || "Something went wrong. Please try again.";
   }
 
+  // Restore the user's Remember me preference (this stores only the preference,
+  // never the username or password).
+  const rememberCheckbox = $("rememberMe");
+  if (rememberCheckbox) {
+    rememberCheckbox.checked =
+      localStorage.getItem(rememberPreferenceKey) === "true";
+
+    rememberCheckbox.addEventListener("change", () => {
+      localStorage.setItem(
+        rememberPreferenceKey,
+        rememberCheckbox.checked ? "true" : "false"
+      );
+    });
+  }
+
   async function login(e) {
     e.preventDefault();
     $("loginError").textContent = "";
@@ -86,6 +152,10 @@
     const username = $("username").value.trim().toLowerCase();
     const password = $("password").value;
     const email = `${username}@gtech.com`;
+    localStorage.setItem(
+      rememberPreferenceKey,
+      rememberMeSelected() ? "true" : "false"
+    );
 
     const btn = $("loginForm").querySelector("button");
     btn.disabled = true;
@@ -146,7 +216,7 @@
       } else {
         await Promise.all([loadRows(), loadBankDetails(), loadPayments()]);
         render();
-        renderBankDetails();
+        renderBankForm();
       }
 
       icons();
@@ -229,46 +299,10 @@
     bankDetails = data || null;
   }
 
-  function renderBankDetails() {
-    const display = $("bankDetailsDisplay");
-    const form = $("bankForm");
-    const editButton = $("editBankDetails");
-
-    if (bankDetails) {
-      display.innerHTML = `
-        <div class="bank-detail-grid reviewer-bank-record">
-          <div><span>Bank name</span><b>${esc(bankDetails.bank_name)}</b></div>
-          <div><span>Account number</span><b>${esc(bankDetails.account_number)}</b></div>
-          <div><span>Account name</span><b>${esc(bankDetails.account_name)}</b></div>
-        </div>
-      `;
-      display.classList.remove("hidden");
-      editButton.classList.remove("hidden");
-      form.classList.add("hidden");
-    } else {
-      display.classList.add("hidden");
-      editButton.classList.add("hidden");
-      form.classList.remove("hidden");
-    }
-
+  function renderBankForm() {
     $("bankName").value = bankDetails?.bank_name || "";
     $("accountNumber").value = bankDetails?.account_number || "";
     $("accountName").value = bankDetails?.account_name || "";
-  }
-
-  function openBankDetailsEditor() {
-    if (!bankDetails) return;
-    $("bankForm").classList.remove("hidden");
-    $("bankDetailsDisplay").classList.add("hidden");
-    $("editBankDetails").classList.add("hidden");
-    $("bankMessage").textContent = "You are editing your saved bank details.";
-  }
-
-  function cancelBankDetailsEdit() {
-    if (bankDetails) {
-      renderBankDetails();
-      $("bankMessage").textContent = "";
-    }
   }
 
   async function saveBankDetails(e) {
@@ -289,7 +323,7 @@
       }, { onConflict: "user_id" });
       if (error) throw error;
       await loadBankDetails();
-      renderBankDetails();
+      renderBankForm();
       $("bankMessage").textContent = "Bank details saved successfully.";
       toast("Bank details updated.");
     } catch (err) {
@@ -776,8 +810,6 @@
 
   $("recordForm").addEventListener("submit", saveRecord);
   $("bankForm").addEventListener("submit", saveBankDetails);
-  $("editBankDetails").addEventListener("click", openBankDetailsEditor);
-  $("cancelBankEdit").addEventListener("click", cancelBankDetailsEdit);
 
   $("reviewerMonthRows").addEventListener("click", e => {
     const button = e.target.closest("[data-pay-month]");
