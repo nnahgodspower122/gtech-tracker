@@ -146,7 +146,7 @@
       } else {
         await Promise.all([loadRows(), loadBankDetails(), loadPayments()]);
         render();
-        renderBankForm();
+        renderBankDetails();
       }
 
       icons();
@@ -229,10 +229,46 @@
     bankDetails = data || null;
   }
 
-  function renderBankForm() {
+  function renderBankDetails() {
+    const display = $("bankDetailsDisplay");
+    const form = $("bankForm");
+    const editButton = $("editBankDetails");
+
+    if (bankDetails) {
+      display.innerHTML = `
+        <div class="bank-detail-grid reviewer-bank-record">
+          <div><span>Bank name</span><b>${esc(bankDetails.bank_name)}</b></div>
+          <div><span>Account number</span><b>${esc(bankDetails.account_number)}</b></div>
+          <div><span>Account name</span><b>${esc(bankDetails.account_name)}</b></div>
+        </div>
+      `;
+      display.classList.remove("hidden");
+      editButton.classList.remove("hidden");
+      form.classList.add("hidden");
+    } else {
+      display.classList.add("hidden");
+      editButton.classList.add("hidden");
+      form.classList.remove("hidden");
+    }
+
     $("bankName").value = bankDetails?.bank_name || "";
     $("accountNumber").value = bankDetails?.account_number || "";
     $("accountName").value = bankDetails?.account_name || "";
+  }
+
+  function openBankDetailsEditor() {
+    if (!bankDetails) return;
+    $("bankForm").classList.remove("hidden");
+    $("bankDetailsDisplay").classList.add("hidden");
+    $("editBankDetails").classList.add("hidden");
+    $("bankMessage").textContent = "You are editing your saved bank details.";
+  }
+
+  function cancelBankDetailsEdit() {
+    if (bankDetails) {
+      renderBankDetails();
+      $("bankMessage").textContent = "";
+    }
   }
 
   async function saveBankDetails(e) {
@@ -253,7 +289,7 @@
       }, { onConflict: "user_id" });
       if (error) throw error;
       await loadBankDetails();
-      renderBankForm();
+      renderBankDetails();
       $("bankMessage").textContent = "Bank details saved successfully.";
       toast("Bank details updated.");
     } catch (err) {
@@ -740,6 +776,8 @@
 
   $("recordForm").addEventListener("submit", saveRecord);
   $("bankForm").addEventListener("submit", saveBankDetails);
+  $("editBankDetails").addEventListener("click", openBankDetailsEditor);
+  $("cancelBankEdit").addEventListener("click", cancelBankDetailsEdit);
 
   $("reviewerMonthRows").addEventListener("click", e => {
     const button = e.target.closest("[data-pay-month]");

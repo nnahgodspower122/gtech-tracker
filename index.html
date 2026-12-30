@@ -573,10 +573,16 @@
             <div>
               <p class="eyebrow">PAYMENT INFORMATION</p>
               <h2>My bank details</h2>
-              <p class="muted">Add the account where your Gtech payments should be sent.</p>
+              <p class="muted">Your saved account details for Gtech payments.</p>
             </div>
             <i data-lucide="landmark"></i>
           </div>
+
+          <div id="bankDetailsDisplay" class="hidden"></div>
+          <button id="editBankDetails" class="quiet bank-edit-button hidden" type="button">
+            <i data-lucide="pencil"></i> Edit bank details
+          </button>
+
           <form id="bankForm" class="bank-form">
             <label>Bank name
               <input id="bankName" type="text" maxlength="100" placeholder="e.g. GTBank" required>
@@ -587,34 +593,12 @@
             <label>Account name
               <input id="accountName" type="text" maxlength="120" placeholder="Name on the bank account" required>
             </label>
-            <button id="saveBankDetails" class="primary" type="submit">Save bank details</button>
+            <div class="bank-form-actions">
+              <button id="saveBankDetails" class="primary" type="submit">Save bank details</button>
+              <button id="cancelBankEdit" class="quiet" type="button">Cancel</button>
+            </div>
             <p id="bankMessage" class="message" aria-live="polite"></p>
           </form>
-        </section>
-
-        <!-- REVIEWER PAYMENT TRANSACTION HISTORY -->
-        <section class="panel history">
-          <div class="section-head">
-            <div>
-              <p class="eyebrow">PAYMENT HISTORY</p>
-              <h2>My payment transactions</h2>
-              <p class="muted">Payments appear here after the administrator confirms them.</p>
-            </div>
-          </div>
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Month</th>
-                  <th>Audio hours</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                  <th>Payment date</th>
-                </tr>
-              </thead>
-              <tbody id="reviewerPaymentRows"></tbody>
-            </table>
-          </div>
         </section>
 
         <!-- REVIEWER HISTORY -->
@@ -660,6 +644,31 @@
 
           </div>
 
+        </section>
+
+        <!-- REVIEWER PAYMENT TRANSACTION HISTORY -->
+        <section class="panel history">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">PAYMENT HISTORY</p>
+              <h2>My payment transactions</h2>
+              <p class="muted">Payments appear here after the administrator confirms them.</p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th>Audio hours</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Payment date</th>
+                </tr>
+              </thead>
+              <tbody id="reviewerPaymentRows"></tbody>
+            </table>
+          </div>
         </section>
 
       </div>

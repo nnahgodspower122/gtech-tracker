@@ -886,3 +886,11 @@ footer{
 .payment-mark{padding:8px 11px;font-size:10px;white-space:nowrap}
 .payment-mark:disabled{opacity:.65;cursor:not-allowed}
 .status{white-space:nowrap}
+
+
+/* Saved reviewer bank details and edit state */
+.reviewer-bank-record{margin:4px 0 14px}
+.bank-edit-button{margin-top:12px}
+.bank-form-actions{display:flex;align-items:center;gap:9px;grid-column:1/-1}
+.bank-form-actions .quiet{border:1px solid var(--line);background:#fff;color:var(--ink)}
+.bank-form .message{grid-column:1/-1}
