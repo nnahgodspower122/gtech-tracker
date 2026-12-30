@@ -887,23 +887,3 @@ footer{
 .payment-mark:disabled{opacity:.65;cursor:not-allowed}
 .status{white-space:nowrap}
 
-
-/* Login remember-me option */
-.remember-row{display:flex;align-items:center;gap:9px;margin:2px 0 16px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer}
-.remember-row input{width:15px;height:15px;margin:0;accent-color:var(--blue);cursor:pointer}
-
-.remember-me {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.remember-me input {
-  margin: 0;
-}
-
-.remember-me label {
-  margin: 0;
-  cursor: pointer;
-}
